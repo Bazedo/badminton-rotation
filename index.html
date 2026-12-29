@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>จัดคอร์ทแบด</title>
+<meta name="claude:search" content="เว็บจัดคิวคอร์ทแบดมินตัน ใส่รายชื่อ เลือกจำนวนคอร์ท แล้วกดจัดรอบ ระบบเฉลี่ยจำนวนเกมและสลับคู่กับคู่แข่ง Badminton doubles and singles court rotation scheduler.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef5f1;--card:#fff;--ink:#10342a;--mute:#557067;--line:#cfe0d8;--court:#14775a;--shuttle:#ffd43b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1f19;--card:#142d25;--ink:#e7f5ee;--mute:#9dbab0;--line:#2a4a3f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1f19;--card:#142d25;--ink:#e7f5ee;--mute:#9dbab0;--line:#2a4a3f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px 16px;display:grid;gap:16px}
+main{max-width:760px}summary{cursor:pointer}summary h2{display:inline;margin:0}#setup[open] summary{display:block;margin-bottom:12px}
+h1,h2,h3{font-family:Mitr,sans-serif;margin:0 0 8px;line-height:1.35}
+h1{font-size:2rem}h2{font-size:1.15rem}header p{margin:0;color:var(--mute)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+button{font:600 .95rem Sarabun,sans-serif;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px}
+button:focus-visible{outline:3px solid var(--court)}
+.go{width:100%;background:var(--shuttle);color:#10342a;border:0;font:600 1.25rem Mitr,sans-serif;padding:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>label{flex:1;font-weight:600}
+.chip{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.chip button{border:0;border-radius:0;background:none}.chip.off{opacity:.5;text-decoration:line-through}
+.courts{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.court{background:var(--court);color:#fff;border-radius:8px;padding:10px}
+.court h3{font-size:1rem}
+.field{border:2px solid #fffc;display:grid}
+.side{display:flex;min-height:72px}
+.side span{flex:1;display:grid;place-items:center;text-align:center;padding:6px;font:500 1.1rem Mitr,sans-serif;overflow-wrap:anywhere;min-width:0}
+.side span+span{border-left:2px solid #fff8}
+.net{border-top:4px dashed var(--shuttle)}
+.msg{color:var(--mute);margin:8px 0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+details p{margin:6px 0}
+.podium{display:flex;gap:8px;align-items:flex-end;text-align:center}.podium>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.podium b{display:block;font:600 1.1rem Mitr,sans-serif}.podium i{display:grid;place-items:center;font-style:normal;font-size:2rem;border-radius:10px 10px 0 0;color:#10342a}
+.rk{display:table;margin:0 auto 2px;font:600 .75rem Sarabun,sans-serif;background:#fff;color:#10342a;border-radius:99px;padding:0 8px}.rk:empty{display:none}
+.now{display:flex;gap:8px;margin-bottom:12px}.now>.court{flex:1;min-width:0}.now>button{width:68px;flex:none}
+.side span.serve{background:var(--shuttle);color:#10342a}.serve small{display:block;font:600 .8rem Sarabun,sans-serif}
+.side span button{all:unset;cursor:pointer;width:100%}.side span button:focus-visible{outline:3px solid #fff}
+.board{text-align:center;font:600 1.6rem Mitr,sans-serif;border-block:4px dashed var(--shuttle)}.now .net{border:0}.panel{margin-top:8px}.panel button{flex:1}
+.score{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:8px}.score input{width:64px;font:600 1.2rem Mitr,sans-serif;text-align:center;border:0;border-radius:8px;padding:6px;background:#fff;color:#10342a}
+body{background:radial-gradient(circle at 50% 0,#1c9a6e33,transparent 420px),var(--bg)}
+header{position:relative;overflow:hidden;border-radius:20px;padding:24px 20px;color:#fff;background:linear-gradient(135deg,#071d33,#0e6b4e)}
+header h1{font-size:2.3rem;position:relative}header p{color:#ffd43b;font-weight:600;position:relative}
+header svg{position:absolute;right:-6px;top:6px;width:120px;opacity:.55;transform:rotate(35deg)}
+section{border-radius:18px;box-shadow:0 8px 24px #0a3b2a1f}section h2{border-left:6px solid var(--shuttle);padding-left:10px}
+.go{border-radius:99px;box-shadow:0 5px 0 #c99a00}.go:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a00}
+.now{display:block;margin-bottom:8px}.now>button{width:100%;margin-top:8px;border-radius:99px;padding:12px;background:#0e6b4e;color:#fff}
+.now .court{padding:12px;border-radius:16px;background:linear-gradient(#b9783f,#96592b)}.now .court h3{text-align:center}
+.now .field{background:linear-gradient(90deg,#11845c 50%,#0f7a55 50%);border:3px solid #fff;box-shadow:inset 14px 0 #11845c,inset -14px 0 #11845c,inset 17px 0 #fff,inset -17px 0 #fff;padding:0 17px}
+.now .side{min-height:170px;position:relative}.now .side::after{content:'';position:absolute;left:0;right:0;bottom:30px;border-top:2px solid #fff;pointer-events:none}.now .side.net::after{top:30px;bottom:auto}
+.now .side span{font-size:1.4rem;position:relative;z-index:1}.now .side span.serve{margin:8px 4px 40px;border-radius:14px;box-shadow:0 0 0 4px #ffd43b66}.now .side.net span.serve{margin:40px 4px 8px}
+.now .board{font-size:2.6rem;background:repeating-linear-gradient(90deg,#071d33 0 8px,#12324f 8px 10px);border-block:5px solid #fff;margin:0 -17px}
+.rk{font-size:1.3rem;padding:0 10px}
+#arena.full{position:fixed;inset:0;z-index:20;overflow:auto;border-radius:0;background:var(--card);padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+#arena.full #now{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}#arena.full .match{flex:1 1 340px}#arena.full #now>p{flex-basis:100%}#arena.full .now .side{min-height:clamp(115px,19vh,240px)}
+#dash{--ink:#fff;--mute:#a9c4d6;--card:#14304a;--line:#2b4a66;color:#fff;background:linear-gradient(160deg,#0b1f33,#0d3b36)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px;text-align:center}.kpi div{background:#ffffff14;border-radius:12px;padding:8px 2px;font-size:.75rem}.kpi b{display:block;font:600 1.5rem Mitr,sans-serif;color:#ffd43b}
+.lb{display:flex;gap:10px;align-items:center;background:#ffffff12;border-radius:14px;padding:10px 12px;margin-top:8px}.lb>div{flex:1;min-width:0;overflow-wrap:anywhere}.lb .no{font:600 1.4rem Mitr,sans-serif;color:#ffd43b;width:24px}.lb .rk{display:inline;background:none;padding:0 6px 0 0}.lb small{display:block;color:var(--mute);font-size:.75rem}.lb strong{font:600 1.5rem Mitr,sans-serif;text-align:right}.bar{height:7px;border-radius:9px;background:#ffffff26;margin:4px 0;overflow:hidden}.bar i{display:block;height:100%;background:#4ade80}
+.panel button[data-w],.panel button[data-back]{color:#fff;border:0;font-size:1.15rem;padding:14px}.panel button[data-w]{background:#15803d}.panel button[data-back]{background:#c62828}
+.panel button[data-w="0"]{background:#1d4ed8}.panel button[data-w="1"]{background:#7e22ce}
+.av{width:42px;height:52px;display:block;margin:auto;flex:none}.now .av{height:clamp(44px,7vh,64px);width:auto}
+.chip button[data-col]{padding:2px 4px}.chip .av{width:24px;height:30px}
+.tray{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tray button{width:76px;padding:4px;overflow-wrap:anywhere}.tray button:disabled{opacity:.25}
+.mc .side{min-height:100px}.mc .side button{flex:1;min-width:0;margin:5px;background:#ffffff1f;color:#fff;border:2px dashed #fff9;overflow-wrap:anywhere}.mc .side button.sel{border:3px solid var(--shuttle);background:#ffd43b40}
+body{padding-left:68px}main{padding:12px 10px;gap:8px}header{padding:12px 16px}header h1{font-size:1.5rem;margin:0}header svg{width:60px}
+#tabs{position:fixed;left:0;top:0;bottom:0;width:68px;z-index:5;display:flex;flex-direction:column;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 4px 8px;background:#071d33;overflow-y:auto}
+#tabs button{background:none;border:0;color:#cfe3f0;font-size:.75rem;padding:8px 0}#tabs button span{display:block;font-size:1.5rem}#tabs button[aria-current=true]{background:#ffd43b;color:#10342a}
+main{grid-template-columns:minmax(0,1fr)}button{touch-action:manipulation;min-height:40px}input,select,textarea{font-size:16px}
+.side span{font-size:clamp(.9rem,4.2vw,1.1rem)}.now .side span{font-size:clamp(1rem,5vw,1.4rem)}#arena.full .match{flex-basis:min(340px,100%)}
+@media(max-width:600px){
+body{padding-left:0;padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+#tabs{top:auto;right:0;width:auto;flex-direction:row;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}#tabs button{flex:1;padding:4px 0}#tabs button span{font-size:1.3rem}
+main{padding:8px}section{padding:12px}.court{padding:8px}.now .court{padding:8px}.now .field{padding:0 10px;box-shadow:inset 7px 0 #11845c,inset -7px 0 #11845c,inset 9px 0 #fff,inset -9px 0 #fff}.now .board{margin:0 -10px;font-size:2.2rem}
+.serve small{font-size:.7rem}.kpi b{font-size:1.2rem}.tray button{width:calc(25% - 5px)}
+}
+</style>
+</head>
+<body>
+<nav id="tabs" aria-label="เมนู"><button data-tab="0"><span>👥</span>จัดคน</button><button data-tab="1"><span>🏸</span>สนาม</button><button data-tab="2"><span>🏆</span>อันดับ</button><button data-tab="3"><span>🕘</span>ประวัติ</button></nav>
+<main>
+<header><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M10 8L38 85H62L90 8Q50-6 10 8Z" fill="#fff"/><path d="M30 6L45 85M50 3V85M70 6L55 85M20 38H80" stroke="#0e6b4e" stroke-width="3" fill="none"/><path d="M36 85H64V95Q64 114 50 114T36 95Z" fill="#ffd43b"/></svg><h1>จัดคอร์ทแบด</h1><p>ได้เล่นเท่า ๆ กัน สลับคู่ สลับคู่แข่ง กดปุ่มเดียวจบ</p><p id="sync" role="status" style="color:#fff">⚪ ยังไม่ได้ต่อฐานข้อมูล</p><button id="share">คัดลอกลิงก์ก๊วน</button></header>
+<div style="display:grid;gap:16px;min-width:0">
+<section>
+<details id="setup">
+<summary><h2>⚙️ ผู้เล่นและคอร์ท <span id="count"></span></h2></summary>
+<textarea id="names" rows="3" aria-label="ชื่อผู้เล่น" placeholder="พิมพ์ชื่อ คั่นด้วยเว้นวรรค จุลภาค หรือขึ้นบรรทัดใหม่"></textarea>
+<div class="row"><button id="add">เพิ่มผู้เล่น</button></div>
+<div class="row" id="players"></div>
+<p class="msg">แตะชื่อเพื่อพักหรือกลับมาเล่น แตะ ✕ เพื่อลบ แตะตัวละครเพื่อเปลี่ยนสีเสื้อ</p>
+<div class="row">
+<label>จำนวนคอร์ท<select id="courts"></select></label>
+<label>รูปแบบ<select id="size"><option value="4">คู่</option><option value="2">เดี่ยว</option></select></label>
+</div>
+<button id="done" style="width:100%">เสร็จแล้ว พับเก็บ</button>
+<p class="msg">รายชื่อและผลถูกเก็บไว้ในเบราว์เซอร์นี้</p>
+<button id="wipe" style="width:100%;color:#d33">รีเซ็ตทั้งหมด (แก๊งใหม่)</button>
+</details>
+</section>
+<section>
+<button class="go" id="go">จัดรอบถัดไป</button>
+<button id="hand" style="width:100%;margin-top:12px">✍️ จัดคอร์ทเอง</button><div id="manual" hidden></div>
+<p class="msg" id="msg" role="status"></p>
+<div class="row"><button id="undo">ยกเลิกรอบล่าสุด</button><button id="copy">คัดลอกรอบนี้</button><button id="reset">เริ่มวันใหม่</button></div>
+</section>
+</div>
+<div style="display:grid;gap:16px;min-width:0">
+<section id="arena"><button id="full" style="float:right">⛶ เต็มจอ</button><h2 id="title">สนาม</h2><div id="now"></div><button class="go" id="next" style="margin-top:12px">จัดรอบถัดไป</button></section>
+<section id="dash"><h2>🏸 Dashboard ก๊วนแบด</h2><div id="kpi"></div><div id="top"></div><div class="scroll" id="stats"></div><button id="more" style="width:100%;margin-top:8px">ย่อเหลือ 3 อันดับ</button><p class="msg">Elo เริ่มที่ 1000 ชนะได้แต้ม แพ้เสียแต้ม ชนะคนที่แต้มสูงกว่าได้มากกว่า</p></section>
+<section><details open><summary><b>รอบก่อนหน้า</b></summary><div id="hist"></div></details></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), KEY='bad-court-v1';
+let S={players:[],rounds:[],courts:2,size:4,next:1};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.players)S=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.push?.(JSON.stringify(S))};
+// แปลงคะแนนเก่าที่เริ่ม 1500 มาเป็นฐาน 1000
+S.players.forEach(p=>{if(p.elo!==undefined){p.rating=p.elo-500;delete p.elo}});
+const COLORS=['#ef4444','#3b82f6','#22c55e','#f59e0b','#a855f7','#ec4899','#06b6d4','#f97316','#f8fafc','#1f2937'];
+const colorOf=p=>p.c??p.id%COLORS.length;
+const av=p=>`<svg class="av" viewBox="0 0 48 60" aria-hidden="true"><g stroke="#10342a" stroke-width="2" stroke-linejoin="round"><path d="M18 44L15 58M28 44l4 14" fill="none" stroke-width="5" stroke-linecap="round"/><path d="M14 24h18l8 9-5 5-4-3v12H15V35l-4 3-5-5z" fill="${COLORS[colorOf(p)]}"/><circle cx="23" cy="13" r="10" fill="#ffd2a8"/><path d="M13 12q1-12 12-10t8 9q-10 0-13-5-2 5-7 6z" fill="#4a2c1a"/><ellipse cx="41" cy="18" rx="5" ry="8" fill="#fff9"/><path d="M39 35l2-9" fill="none"/></g><path d="M20 15h.1M27 15h.1" stroke="#10342a" stroke-width="3" stroke-linecap="round"/></svg>`;
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=id=>S.players.find(p=>p.id===id), name=id=>P(id).name;
+const live=()=>S.players.filter(p=>!p.gone), active=()=>live().filter(p=>!p.off);
+const key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+
+function tally(){
+  const g={},w={},o={},last={};
+  S.players.forEach(p=>g[p.id]=0);
+  S.rounds.forEach((r,i)=>r.matches.forEach(([A,B])=>{
+    [...A,...B].forEach(x=>{g[x]++;last[x]=i});
+    [A,B].forEach(t=>{if(t[1]!==undefined)w[key(...t)]=(w[key(...t)]||0)+1});
+    A.forEach(a=>B.forEach(b=>o[key(a,b)]=(o[key(a,b)]||0)+1));
+  }));
+  return {g,w,o,last};
+}
+// คนมาทีหลังหรือพักไป จะได้แต้มชดเชย ไม่ต้องเล่นรวดเพื่อตามคนอื่น
+function catchUp(p){
+  const {g}=tally(), others=active().filter(x=>x!==p);
+  if(!others.length)return;
+  const min=Math.min(...others.map(x=>g[x.id]+x.base));
+  p.base=Math.max(p.base,min-g[p.id]);
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function makeRound(){
+  const size=+S.size, a=active(), n=Math.min(+S.courts,Math.floor(a.length/size));
+  if(!n)return `ต้องมีผู้เล่นพร้อมอย่างน้อย ${size} คน`;
+  const t=tally(), half=size/2;
+  // เกมน้อยสุดได้ก่อน ถ้าเท่ากันให้คนที่รอนานสุดก่อน
+  const order=shuffle([...a]).sort((x,y)=>(t.g[x.id]+x.base)-(t.g[y.id]+y.base)||(t.last[x.id]??-1)-(t.last[y.id]??-1));
+  const ids=order.slice(0,n*size).map(p=>p.id);
+  const split=l=>Array.from({length:n},(_,c)=>[l.slice(c*size,c*size+half),l.slice(c*size+half,(c+1)*size)]);
+  const cost=l=>split(l).reduce((s,[A,B])=>{
+    if(half>1)for(const T of[A,B])s+=10*(t.w[key(...T)]||0)**2+8*(t.w[key(...T)]||0);
+    for(const x of A)for(const y of B){const k=t.o[key(x,y)]||0;s+=2*k*k+k}
+    return s},0);
+  let best=ids,bc=cost(ids);
+  for(let r=0;r<40&&bc>0;r++){
+    let cur=shuffle([...ids]),c=cost(cur),better=true;
+    while(better){better=false;
+      for(let i=0;i<cur.length;i++)for(let j=i+1;j<cur.length;j++){
+        const nx=[...cur];[nx[i],nx[j]]=[nx[j],nx[i]];const v=cost(nx);
+        if(v<c){cur=nx;c=v;better=true}
+      }
+    }
+    if(c<bc){best=cur;bc=c}
+  }
+  S.rounds.push({matches:split(best),rest:a.map(p=>p.id).filter(x=>!ids.includes(x))});
+  return '';
+}
+
+// Elo คำนวณใหม่จากผลทุกรอบ แก้คะแนนย้อนหลังได้
+function ratings(){
+  const s={};S.players.forEach(p=>s[p.id]={elo:p.rating??1000,w:0,l:0,diff:0});
+  S.rounds.forEach(r=>r.matches.forEach((m,i)=>{
+    const [a,b]=r.scores?.[i]||[];
+    if(a==null||b==null||a===b)return;
+    const avg=T=>T.reduce((n,x)=>n+s[x].elo,0)/T.length;
+    const d=32*((a>b?1:0)-1/(1+10**((avg(m[1])-avg(m[0]))/400)));
+    m.forEach((T,k)=>T.forEach(x=>{const p=s[x],mine=k?b:a,their=k?a:b;p.elo+=k?-d:d;p.diff+=mine-their;mine>their?p.w++:p.l++}));
+  }));
+  return s;
+}
+// จัดอันดับเฉพาะคนที่มีผลแข่งแล้ว
+const ranked=s=>live().filter(p=>s[p.id].w+s[p.id].l>0||(p.rating??1000)!==1000).sort((x,y)=>s[y.id].elo-s[x.id].elo||s[y.id].diff-s[x.id].diff);
+// [สัตว์, คะแนน Elo ขั้นต่ำ]
+const TIERS=[['🐉',1100],['🦁',1075],['🐯',1055],['🦅',1040],['🐺',1025],['🦊',1010],['🐰',990],['🐱',975],['🐢',960],['🐌',-Infinity]];
+function fillRanks(){
+  const s=ratings(), list=ranked(s);
+  const tier=p=>TIERS.find(t=>Math.round(s[p.id].elo)>=t[1]);
+  document.querySelectorAll('[data-rk]').forEach(el=>{
+    const p=list.find(x=>x.id===+el.dataset.rk);
+    el.textContent=p?tier(p)[0]:'🐣';
+  });
+
+}
+function renderStats(){
+  const t=tally(),s=ratings(),list=ranked(s);
+  const fin=S.rounds.flatMap(r=>Object.values(r.scores||{})).filter(x=>x[0]!=null&&x[1]!=null&&x[0]!==x[1]);
+  $('kpi').innerHTML='<div class="kpi">'+[[live().length,'ผู้เล่น'],[S.rounds.length,'รอบ'],[fin.length,'เกมที่จบ'],[fin.reduce((n,x)=>n+x[0]+x[1],0),'แต้มรวม']].map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('')+'</div>';
+  $('top').innerHTML=list.length?'<div class="podium">'+[1,0,2].filter(n=>list[n]).map(n=>{const p=list[n],q=s[p.id];return `<div><b>${esc(p.name)}</b>Elo ${Math.round(q.elo)}<br>ชนะ ${q.w} แพ้ ${q.l}<i style="height:${[96,72,54][n]}px;background:${['#ffd43b','#cdd9df','#e8a96b'][n]}">${n+1}</i></div>`}).join('')+'</div>':'<p class="msg">บันทึกผลเกมแรกแล้วอันดับจะขึ้นที่นี่</p>';
+  $('stats').innerHTML=list.concat(live().filter(p=>!list.includes(p))).slice(0,shown).map((p,i)=>{
+    const q=s[p.id], n=q.w+q.l, rate=n?Math.round(q.w*100/n):0;
+    return `<div class="lb"><b class="no">${i<list.length?i+1:'-'}</b><div><i class="rk" data-rk="${p.id}"></i><b>${esc(p.name)}</b><div class="bar"><i style="width:${rate}%"></i></div><small>ชนะ ${rate}% (${q.w}-${q.l}) · แต้ม ${q.diff>0?'+':''}${q.diff} · ${t.g[p.id]} เกม</small></div><strong>${Math.round(q.elo)}<small>Elo</small></strong></div>`}).join('');
+  fillRanks();
+}
+const scoreHTML=(r,ri,i)=>'<div class="score">'+[0,1].map(k=>`<input type="number" min="0" max="99" inputmode="numeric" data-r="${ri}" data-m="${i}" data-k="${k}" value="${r.scores?.[i]?.[k]??''}" placeholder="แต้ม" aria-label="คอร์ท ${i+1} คะแนนทีม${k?'ล่าง':'บน'}">`).join('<b>:</b>')+'</div>';
+const courtsHTML=(r,ri)=>'<div class="courts">'+r.matches.map((m,i)=>`<div class="court"><h3>คอร์ท ${i+1}</h3><div class="field">${m.map((T,k)=>`<div class="side${k?' net':''}">${T.map(x=>`<span>${esc(name(x))}</span>`).join('')}</div>`).join('')}</div>${scoreHTML(r,ri,i)}</div>`).join('')+'</div>'+(r.rest.length?`<p><b>นั่งพัก:</b> ${r.rest.map(x=>esc(name(x))).join(', ')}</p>`:'');
+
+const opened=new Set();
+const L=(r,i)=>{r.live=r.live||{};return r.live[i]||(r.live[i]={s:(r.scores?.[i]||[0,0]).map(v=>v||0),pos:r.matches[i].map(T=>[...T]),k:0,hist:[]})};
+const snap=l=>l.hist.push(JSON.stringify([l.s,l.pos,l.k]));
+// pos[ทีม] = [คอร์ทขวา, คอร์ทซ้าย] ทีมบนหันลง ขวาของเขาจึงอยู่ซ้ายจอ
+function sideHTML(l,i,T){
+  const p=l.pos[T], odd=l.s[T]%2, one=p.length<2;
+  let cells=one?(odd?[null,p[0]]:[p[0],null]):[p[0],p[1]];
+  const items=cells.map((x,c)=>{
+    if(x===null)return '<span></span>';
+    const sv=l.k===T&&c===odd;
+    return `<span class="${sv?'serve':''}"><button data-c="${i}" data-team="${T}" data-p="${x}"><i class="rk" data-rk="${x}"></i>${av(P(x))}${esc(name(x))}${sv?`<small>🏸 เสิร์ฟจากคอร์ท${odd?'ซ้าย':'ขวา'}</small>`:''}</button></span>`});
+  if(T)items.reverse();
+  return `<div class="side${T?' net':''}">${items.join('')}</div>`;
+}
+function renderNow(){
+  const r=S.rounds.at(-1), ri=S.rounds.length-1;
+  if(!r){$('now').innerHTML='<p class="msg">เพิ่มชื่อผู้เล่น เลือกจำนวนคอร์ท แล้วกด “จัดรอบถัดไป”</p>';return}
+  $('now').innerHTML=r.matches.map((m,i)=>{
+    const l=L(r,i), f=r.scores?.[i], done=f&&f[0]!=null&&f[1]!=null, sc=done?f:l.s, open=opened.has(i);
+    return `<div class="match"><div class="now"><div class="court"><h3>คอร์ท ${i+1}${done?' (บันทึกผลแล้ว)':''}</h3><div class="field">${sideHTML(l,i,0)}<div class="board" id="b${i}">${sc[0]} : ${sc[1]}</div>${sideHTML(l,i,1)}</div></div><button data-open="${i}" aria-expanded="${open}">✏️ ${open?'ปิดคะแนน':'เพิ่ม/แก้คะแนน'}</button></div>`+(open?`<div class="panel"><div class="row"><button data-c="${i}" data-w="0">+1 ทีมบน</button><button data-c="${i}" data-w="1">+1 ทีมล่าง</button></div><div class="row"><button data-c="${i}" data-back="1">ย้อน 1 แต้ม</button><button data-c="${i}" data-save="1">จบเกม บันทึกผล</button></div><p class="msg">หรือพิมพ์ผลเอง (บน : ล่าง)</p>${scoreHTML(r,ri,i)}</div>`:'')+'</div>';
+  }).join('')+'<p class="msg">แตะชื่อในสนามเพื่อเปลี่ยนคนเสิร์ฟ</p>'+(r.rest.length?`<p><b>นั่งพัก:</b> ${r.rest.map(x=>esc(name(x))).join(', ')}</p>`:'');
+  fillRanks();
+}
+$('now').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset, r=S.rounds.at(-1);
+  if(d.open!==undefined){const i=+d.open;opened.has(i)?opened.delete(i):opened.add(i);renderNow();return}
+  const i=+d.c, l=L(r,i);
+  if(d.back){if(!l.hist.length)return;[l.s,l.pos,l.k]=JSON.parse(l.hist.pop());delete r.scores?.[i]}
+  else if(d.save){
+    if(l.s[0]===l.s[1]){b.textContent='คะแนนเท่ากัน ยังจบไม่ได้';return}
+    (r.scores=r.scores||{})[i]=[...l.s];opened.delete(i);
+  }else{
+    snap(l);
+    if(d.w!==undefined){
+      const w=+d.w;l.s[w]++;
+      if(w===l.k)l.pos[w].reverse();else l.k=w;
+      delete r.scores?.[i];
+    }else{
+      const T=+d.team;l.k=T;
+      if(l.pos[T].length>1&&l.pos[T][l.s[T]%2]!==+d.p)l.pos[T].reverse();
+    }
+  }
+  $('msg').textContent='';renderStats();renderNow();save();
+  if(d.save&&r.matches.every((m,k)=>{const f=r.scores?.[k];return f&&f[0]!=null&&f[1]!=null}))setFull(false);
+};
+function closeManual(){$('manual').hidden=true;$('manual').innerHTML=''}
+// บันทึกแต้มที่นับค้างไว้ก่อนขึ้นรอบใหม่
+function commit(){
+  const r=S.rounds.at(-1);
+  r?.matches.forEach((m,i)=>{const l=r.live?.[i];if(l&&!r.scores?.[i]&&l.s[0]!==l.s[1])(r.scores=r.scores||{})[i]=[...l.s]});
+}
+let slots=[], sel=0, per=4;
+function drawManual(){
+  const t=tally();
+  const slot=i=>`<button data-s="${i}" class="${i===sel?'sel':''}">${slots[i]?av(P(slots[i]))+esc(name(slots[i])):'＋'}</button>`;
+  const side=(from,k)=>`<div class="side${k?' net':''}">${Array.from({length:per/2},(_,j)=>slot(from+j)).join('')}</div>`;
+  $('manual').innerHTML='<p class="msg">แตะตัวละครเพื่อแปะลงช่องที่ไฮไลท์ แตะคนในคอร์ทเพื่อเอาออก</p><div class="tray">'+active().map(p=>`<button data-p="${p.id}"${slots.includes(p.id)?' disabled':''}>${av(p)}${esc(p.name)}<br><small>${t.g[p.id]} เกม</small></button>`).join('')+'</div><div class="courts">'+Array.from({length:slots.length/per},(_,c)=>`<div class="court mc"><h3>คอร์ท ${c+1}</h3><div class="field">${side(c*per,0)}${side(c*per+per/2,1)}</div></div>`).join('')+'</div><button class="go" data-save="1" style="margin-top:12px">ลงคอร์ทตามนี้</button>';
+}
+$('hand').onclick=()=>{
+  if(!$('manual').hidden)return closeManual();
+  per=+S.size;
+  if(active().length<per){$('msg').textContent=`ต้องมีผู้เล่นพร้อมอย่างน้อย ${per} คน`;$('setup').open=true;return}
+  slots=Array(Math.min(+S.courts,Math.floor(active().length/per))*per).fill(0);sel=0;
+  $('manual').hidden=false;$('msg').textContent='';drawManual();
+};
+$('manual').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.p){
+    if(sel<0)return;
+    slots[sel]=+d.p;sel=slots.indexOf(0);drawManual();
+  }else if(d.s){
+    slots[+d.s]=0;sel=+d.s;drawManual();
+  }else if(d.save){
+    const matches=[];
+    for(let c=0;c<slots.length;c+=per){
+      const v=slots.slice(c,c+per), n=v.filter(Boolean).length;
+      if(!n)continue;
+      if(n<per){$('msg').textContent='มีคอร์ทที่ยังแปะคนไม่ครบ';return}
+      matches.push([v.slice(0,per/2),v.slice(per/2)]);
+    }
+    if(!matches.length){$('msg').textContent='แปะผู้เล่นอย่างน้อย 1 คอร์ท';return}
+    const used=matches.flat(2);
+    commit();opened.clear();
+    S.rounds.push({matches,rest:active().map(p=>p.id).filter(x=>!used.includes(x))});
+    $('msg').textContent='';$('setup').open=false;render();startFull();
+  }
+};
+function render(){
+  if(!window.remote)closeManual();
+  const r=S.rounds.at(-1);
+  $('count').textContent=`(${active().length} คน, ${S.courts} คอร์ท, ${S.size==4?'คู่':'เดี่ยว'})`;
+  $('players').innerHTML=live().map(p=>`<span class="chip${p.off?' off':''}"><button data-col="${p.id}" aria-label="เปลี่ยนสีเสื้อ ${esc(p.name)}">${av(p)}</button><button data-t="${p.id}" aria-pressed="${!p.off}">${esc(p.name)}</button><button data-x="${p.id}" aria-label="ลบ ${esc(p.name)}">✕</button></span>`).join('');
+  $('courts').value=S.courts;$('size').value=S.size;
+  $('title').textContent=r?`รอบที่ ${S.rounds.length}`:'สนาม';
+  renderNow();
+  renderStats();
+  $('hist').innerHTML=S.rounds.slice(0,-1).map((x,i)=>`<h3>รอบ ${i+1}</h3>${courtsHTML(x,i)}`).reverse().join('')||'<p class="msg">ยังไม่มี</p>';
+  $('undo').disabled=$('copy').disabled=!r;
+  save();
+}
+for(let i=1;i<=10;i++)$('courts').add(new Option(i+' คอร์ท',i));
+$('add').onclick=()=>{
+  const list=$('names').value.split(/[,\s]+/).filter(Boolean);let dup=0;
+  list.forEach(n=>{
+    if(live().some(p=>p.name===n)){dup++;return}
+    const old=S.players.find(p=>p.name===n);
+    if(old){old.gone=old.off=false;catchUp(old);return}
+    const p={id:S.next++,name:n,base:0};S.players.push(p);catchUp(p);
+  });
+  $('names').value='';$('msg').textContent=dup?`ข้ามชื่อซ้ำ ${dup} ชื่อ`:'';render();
+};
+$('players').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.col){const p=P(+b.dataset.col);p.c=(colorOf(p)+1)%COLORS.length}
+  else if(b.dataset.x)P(+b.dataset.x).gone=true;
+  else{const p=P(+b.dataset.t);p.off=!p.off;if(!p.off)catchUp(p)}
+  render();
+};
+$('courts').onchange=e=>{S.courts=+e.target.value;render()};
+$('size').onchange=e=>{S.size=+e.target.value;render()};
+$('done').onclick=()=>{$('setup').open=false};
+$('go').onclick=()=>{
+  commit();
+  opened.clear();const err=makeRound();$('msg').textContent=err;$('setup').open=!!err;render();if(!err)startFull()};
+$('undo').onclick=()=>{S.rounds.pop();opened.clear();render()};
+$('copy').onclick=async()=>{
+  const r=S.rounds.at(-1);
+  const text=`รอบที่ ${S.rounds.length}\n`+r.matches.map((m,i)=>`คอร์ท ${i+1}: `+m.map(T=>T.map(name).join(' + ')).join(' พบ ')).join('\n')+(r.rest.length?`\nพัก: ${r.rest.map(name).join(', ')}`:'');
+  try{await navigator.clipboard.writeText(text);$('msg').textContent='คัดลอกแล้ว วางในแชตกลุ่มได้เลย'}catch(e){$('msg').textContent=text}
+};
+document.addEventListener('change',e=>{
+  const d=e.target.dataset;if(d.k===undefined)return;
+  const r=S.rounds[d.r];r.scores=r.scores||{};
+  const sc=r.scores[d.m]=r.scores[d.m]||[null,null];
+  sc[d.k]=e.target.value===''?null:Math.max(0,+e.target.value);
+  $('msg').textContent=sc[0]!=null&&sc[0]===sc[1]?'คะแนนเท่ากันจะยังไม่นับผล':'';
+  if(+d.r===S.rounds.length-1){
+    const l=L(r,+d.m);l.s=sc.map(v=>v||0);
+    const el=$('b'+d.m);if(el)el.textContent=l.s.join(' : ');
+  }
+  renderStats();save();
+});
+let armed;
+$('reset').onclick=()=>{
+  const b=$('reset');
+  if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='เริ่มวันใหม่'},3000);b.textContent='กดอีกครั้งเพื่อล้างผลทุกรอบ';return}
+  clearTimeout(armed);armed=0;b.textContent='เริ่มวันใหม่';
+  const s=ratings();S.players=live();S.players.forEach(p=>{p.base=0;p.rating=s[p.id].elo});S.rounds=[];$('setup').open=true;render();
+};
+let shown=5;
+$('more').onclick=()=>{shown=shown===5?3:5;$('more').textContent=shown===5?'ย่อเหลือ 3 อันดับ':'ดู 5 อันดับ';renderStats()};
+// เปิดสนามเต็มจอพร้อมปุ่มนับแต้มทุกคอร์ท
+// แท็บ: section ตามลำดับ = ตั้งค่า, ปุ่มจัด, สนาม, อันดับ, ประวัติ
+function showTab(n){
+  document.querySelectorAll('main section').forEach((el,i)=>el.hidden=[0,0,1,2,3][i]!==n);
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',+b.dataset.tab===n));
+  window.scrollTo(0,0);
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(+b.dataset.tab)};
+$('next').onclick=()=>{$('go').click();if($('msg').textContent)showTab(0)};
+function startFull(){
+  showTab(1);
+  S.rounds.at(-1).matches.forEach((m,i)=>opened.add(i));
+  renderNow();setFull(true);$('arena').scrollTop=0;
+}
+function setFull(on){
+  $('arena').classList.toggle('full',on);
+  document.body.style.overflow=on?'hidden':'';
+  $('full').textContent=on?'✕ ออกจากเต็มจอ':'⛶ เต็มจอ';
+}
+$('full').onclick=()=>setFull(!$('arena').classList.contains('full'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setFull(false)});
+let wiping;
+$('wipe').onclick=()=>{
+  const b=$('wipe'), label='รีเซ็ตทั้งหมด (แก๊งใหม่)';
+  if(!wiping){wiping=setTimeout(()=>{wiping=0;b.textContent=label},4000);b.textContent='กดอีกครั้งเพื่อลบชื่อ ผล และ Elo ทั้งหมด';return}
+  clearTimeout(wiping);wiping=0;b.textContent=label;
+  S={players:[],rounds:[],courts:S.courts,size:S.size,next:1};
+  opened.clear();$('names').value='';$('msg').textContent='';$('setup').open=true;render();
+};
+$('setup').open=!S.rounds.length;
+render();
+showTab(S.rounds.length?1:0);
+</script>
+<script type="module">
+// ▼▼▼ วางค่าจาก Firebase ของคุณตรงนี้ ▼▼▼
+const firebaseConfig = {
+  apiKey: "",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  appId: ""
+};
+// ▲▲▲
+const status=t=>$('sync').textContent=t;
+let room=location.hash.slice(1);
+if(!/^[\w-]{20,}$/.test(room)){
+  try{room=localStorage.getItem('bad-room')}catch(e){}
+  room=room||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+}
+try{localStorage.setItem('bad-room',room)}catch(e){}
+try{history.replaceState(null,'','#'+room)}catch(e){} // หน้าพรีวิวบางแบบไม่ยอมให้แก้ลิงก์
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);status('คัดลอกลิงก์แล้ว ส่งให้เพื่อนในก๊วนได้เลย')}catch(e){prompt('คัดลอกลิงก์นี้',location.href)}};
+window.addEventListener('hashchange',()=>location.reload());
+if(firebaseConfig.databaseURL){
+  try{
+    const V='https://www.gstatic.com/firebasejs/13.2.0/';
+    const {initializeApp}=await import(V+'firebase-app.js');
+    const {getDatabase,ref,onValue,set}=await import(V+'firebase-database.js');
+    const db=getDatabase(initializeApp(firebaseConfig)), node=ref(db,'rooms/'+room);
+    let last=null, ready=false;
+    const fail=e=>status('🔴 ซิงก์ไม่ได้: '+e.message);
+    window.push=s=>{if(ready&&s!==last){last=s;set(node,s).catch(fail)}};
+    onValue(node,snap=>{
+      const s=snap.val(); ready=true;
+      if(s===null){window.push(JSON.stringify(S));return}
+      if(s===last)return;
+      last=s;S=JSON.parse(s);
+      window.remote=true;render();window.remote=false;
+    },fail);
+    onValue(ref(db,'.info/connected'),c=>status(c.val()?'🟢 ออนไลน์ ซิงก์กับก๊วนแล้ว':'🟡 กำลังเชื่อมต่อ…'));
+  }catch(e){status('🔴 โหลด Firebase ไม่สำเร็จ')}
+}
+</script>
+</body>
+</html>
