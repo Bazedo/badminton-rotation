@@ -78,6 +78,9 @@ body{padding-left:0;padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 main{padding:8px}section{padding:12px}.court{padding:8px}.now .court{padding:8px}.now .field{padding:0 10px;box-shadow:inset 7px 0 #11845c,inset -7px 0 #11845c,inset 9px 0 #fff,inset -9px 0 #fff}.now .board{margin:0 -10px;font-size:2.2rem}
 .serve small{font-size:.7rem}.kpi b{font-size:1.2rem}.tray button{width:calc(25% - 5px)}
 }
+.pick{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0}.pick span{font-size:1.8rem}.pick button{flex:1;font-size:1.3rem;padding:10px}.pick b{font:600 2rem Mitr,sans-serif;min-width:48px;text-align:center}.pick [aria-pressed=true]{background:#0e6b4e;color:#fff}#add{margin:0}
+.steps{display:flex;gap:4px;margin-bottom:12px}.steps button{flex:1;padding:8px 2px}.steps [aria-current=true]{background:var(--shuttle);color:#10342a;border-color:var(--shuttle)}
+main:not([data-step="1"]) .w1,main:not([data-step="2"]) .w2,main:not([data-step="3"]) .w3{display:none}
 </style>
 </head>
 <body>
@@ -86,26 +89,27 @@ main{padding:8px}section{padding:12px}.court{padding:8px}.now .court{padding:8px
 <header><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M10 8L38 85H62L90 8Q50-6 10 8Z" fill="#fff"/><path d="M30 6L45 85M50 3V85M70 6L55 85M20 38H80" stroke="#0e6b4e" stroke-width="3" fill="none"/><path d="M36 85H64V95Q64 114 50 114T36 95Z" fill="#ffd43b"/></svg><h1>จัดคอร์ทแบด</h1><p>ได้เล่นเท่า ๆ กัน สลับคู่ สลับคู่แข่ง กดปุ่มเดียวจบ</p><p id="sync" role="status" style="color:#fff">⚪ ยังไม่ได้ต่อฐานข้อมูล</p><button id="share">คัดลอกลิงก์ก๊วน</button></header>
 <div style="display:grid;gap:16px;min-width:0">
 <section>
-<details id="setup">
-<summary><h2>⚙️ ผู้เล่นและคอร์ท <span id="count"></span></h2></summary>
-<textarea id="names" rows="3" aria-label="ชื่อผู้เล่น" placeholder="พิมพ์ชื่อ คั่นด้วยเว้นวรรค จุลภาค หรือขึ้นบรรทัดใหม่"></textarea>
-<div class="row"><button id="add">เพิ่มผู้เล่น</button></div>
+<div id="setup">
+<div class="steps"><button data-go="1">① 👥 คน</button><button data-go="2">② 🏟️ คอร์ท</button><button data-go="3">③ 🎲 จัด</button></div>
+<h2>👥 ก๊วน <span id="count"></span></h2><div class="w1">
+<textarea id="names" rows="3" aria-label="ชื่อผู้เล่น" placeholder="👤 ชื่อ เว้นวรรคเพื่อเพิ่มหลายคน"></textarea>
+<div class="row"><button id="add" class="go">➕ เพิ่ม</button></div>
 <div class="row" id="players"></div>
-<p class="msg">แตะชื่อเพื่อพักหรือกลับมาเล่น แตะ ✕ เพื่อลบ แตะตัวละครเพื่อเปลี่ยนสีเสื้อ</p>
-<div class="row">
-<label>จำนวนคอร์ท<select id="courts"></select></label>
-<label>รูปแบบ<select id="size"><option value="4">คู่</option><option value="2">เดี่ยว</option></select></label>
+
+<button id="wipe" style="width:100%;color:#d33">🗑️ แก๊งใหม่</button>
+<button class="go" data-go="2" style="margin-top:12px">ถัดไป ➡️</button></div>
+<div class="w2"><div class="pick"><span>🏟️</span><button data-step="-1" aria-label="ลดคอร์ท">−</button><b id="cn"></b><button data-step="1" aria-label="เพิ่มคอร์ท">＋</button></div>
+<div class="pick"><button data-size="4">👥 คู่</button><button data-size="2">👤 เดี่ยว</button></div>
+<select id="courts" hidden></select><select id="size" hidden><option value="4">คู่</option><option value="2">เดี่ยว</option></select>
+<div class="row"><button data-go="1">⬅️ กลับ</button><button class="go" style="flex:1;width:auto" data-go="3">ถัดไป ➡️</button></div></div>
 </div>
-<button id="done" style="width:100%">เสร็จแล้ว พับเก็บ</button>
-<p class="msg">รายชื่อและผลถูกเก็บไว้ในเบราว์เซอร์นี้</p>
-<button id="wipe" style="width:100%;color:#d33">รีเซ็ตทั้งหมด (แก๊งใหม่)</button>
-</details>
 </section>
-<section>
-<button class="go" id="go">จัดรอบถัดไป</button>
-<button id="hand" style="width:100%;margin-top:12px">✍️ จัดคอร์ทเอง</button><div id="manual" hidden></div>
+<section class="w3">
+<button data-go="2" style="margin-bottom:10px">⬅️ กลับ</button>
+<button class="go" id="go">🎲 สุ่มลงคอร์ท</button>
+<button id="hand" style="width:100%;margin-top:12px">✍️ จัดเอง</button><div id="manual" hidden></div>
 <p class="msg" id="msg" role="status"></p>
-<div class="row"><button id="undo">ยกเลิกรอบล่าสุด</button><button id="copy">คัดลอกรอบนี้</button><button id="reset">เริ่มวันใหม่</button></div>
+<div class="row"><button id="undo" aria-label="ยกเลิกรอบล่าสุด">↩️ ย้อนรอบ</button><button id="copy" aria-label="คัดลอกรอบนี้">📋 คัดลอก</button><button id="reset">🌅 วันใหม่</button></div>
 </section>
 </div>
 <div style="display:grid;gap:16px;min-width:0">
@@ -305,9 +309,11 @@ $('manual').onclick=e=>{
 function render(){
   if(!window.remote)closeManual();
   const r=S.rounds.at(-1);
-  $('count').textContent=`(${active().length} คน, ${S.courts} คอร์ท, ${S.size==4?'คู่':'เดี่ยว'})`;
+  $('count').textContent=`· 🙋${active().length} 🏟️${S.courts} ${S.size==4?'👥':'👤'}`;
   $('players').innerHTML=live().map(p=>`<span class="chip${p.off?' off':''}"><button data-col="${p.id}" aria-label="เปลี่ยนสีเสื้อ ${esc(p.name)}">${av(p)}</button><button data-t="${p.id}" aria-pressed="${!p.off}">${esc(p.name)}</button><button data-x="${p.id}" aria-label="ลบ ${esc(p.name)}">✕</button></span>`).join('');
   $('courts').value=S.courts;$('size').value=S.size;
+  $('cn').textContent=S.courts;
+  document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.size==S.size));
   $('title').textContent=r?`รอบที่ ${S.rounds.length}`:'สนาม';
   renderNow();
   renderStats();
@@ -335,7 +341,6 @@ $('players').onclick=e=>{
 };
 $('courts').onchange=e=>{S.courts=+e.target.value;render()};
 $('size').onchange=e=>{S.size=+e.target.value;render()};
-$('done').onclick=()=>{$('setup').open=false};
 $('go').onclick=()=>{
   commit();
   opened.clear();const err=makeRound();$('msg').textContent=err;$('setup').open=!!err;render();if(!err)startFull()};
@@ -360,8 +365,8 @@ document.addEventListener('change',e=>{
 let armed;
 $('reset').onclick=()=>{
   const b=$('reset');
-  if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='เริ่มวันใหม่'},3000);b.textContent='กดอีกครั้งเพื่อล้างผลทุกรอบ';return}
-  clearTimeout(armed);armed=0;b.textContent='เริ่มวันใหม่';
+  if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='🌅 วันใหม่'},3000);b.textContent='กดอีกครั้งเพื่อล้างผลทุกรอบ';return}
+  clearTimeout(armed);armed=0;b.textContent='🌅 วันใหม่';
   const s=ratings();S.players=live();S.players.forEach(p=>{p.base=0;p.rating=s[p.id].elo});S.rounds=[];$('setup').open=true;render();
 };
 let shown=5;
@@ -387,17 +392,28 @@ function setFull(on){
 }
 $('full').onclick=()=>setFull(!$('arena').classList.contains('full'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setFull(false)});
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{S.courts=Math.min(10,Math.max(1,+S.courts+ +b.dataset.step));render()});
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{S.size=+b.dataset.size;render()});
+function setStep(n){
+  if(n>1&&active().length<2){alertStep('👤 เพิ่มผู้เล่นอย่างน้อย 2 คนก่อน');n=1}else alertStep('');
+  document.querySelector('main').dataset.step=n;
+  document.querySelectorAll('.steps button').forEach(b=>b.setAttribute('aria-current',+b.dataset.go===n));
+  closeManual();window.scrollTo(0,0);
+}
+function alertStep(t){$('count').title=t;let el=$('warn');if(!el){el=document.createElement('p');el.id='warn';el.className='msg';el.setAttribute('role','status');document.querySelector('.steps').after(el)}el.textContent=t}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setStep(+b.dataset.go));
 let wiping;
 $('wipe').onclick=()=>{
-  const b=$('wipe'), label='รีเซ็ตทั้งหมด (แก๊งใหม่)';
+  const b=$('wipe'), label='🗑️ แก๊งใหม่';
   if(!wiping){wiping=setTimeout(()=>{wiping=0;b.textContent=label},4000);b.textContent='กดอีกครั้งเพื่อลบชื่อ ผล และ Elo ทั้งหมด';return}
   clearTimeout(wiping);wiping=0;b.textContent=label;
   S={players:[],rounds:[],courts:S.courts,size:S.size,next:1};
-  opened.clear();$('names').value='';$('msg').textContent='';$('setup').open=true;render();
+  opened.clear();setStep(1);$('names').value='';$('msg').textContent='';$('setup').open=true;render();
 };
 $('setup').open=!S.rounds.length;
 render();
 showTab(S.rounds.length?1:0);
+setStep(S.rounds.length?3:1);
 </script>
 <script type="module">
 // ▼▼▼ วางค่าจาก Firebase ของคุณตรงนี้ ▼▼▼
